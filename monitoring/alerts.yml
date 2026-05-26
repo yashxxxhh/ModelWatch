@@ -1,0 +1,53 @@
+groups:
+  - name: modelwatch_alerts
+    interval: 15s
+    rules:
+
+      # P95 latency over 200ms in the last 2 minutes
+      - alert: HighInferenceLatency
+        expr: |
+          histogram_quantile(0.95,
+            rate(modelwatch_request_latency_seconds_bucket{endpoint="/predict"}[2m])
+          ) > 0.2
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "P95 latency exceeded 200ms"
+          description: "P95 inference latency is {{ $value | humanizeDuration }} on /predict"
+
+      # Error rate above 5%
+      - alert: ElevatedErrorRate
+        expr: |
+          rate(modelwatch_errors_total[5m]) /
+          (rate(modelwatch_requests_total[5m]) + 0.001) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Error rate above 5%"
+          description: "Error rate is {{ $value | humanizePercentage }}"
+
+      # Low average confidence — possible data drift
+      - alert: LowPredictionConfidence
+        expr: |
+          histogram_quantile(0.50,
+            rate(modelwatch_prediction_confidence_bucket[5m])
+          ) < 0.5
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Median confidence dropped below 0.5"
+          description: "Model may be experiencing concept drift"
+
+      # Zero requests for 5 minutes — API may be down
+      - alert: NoInferenceTraffic
+        expr: |
+          rate(modelwatch_requests_total[5m]) == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No inference traffic detected"
+          description: "The API has received no requests in 5 minutes"

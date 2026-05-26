@@ -1,0 +1,26 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+  external_labels:
+    monitor: "modelwatch"
+
+# ── Alerting rules ────────────────────────────────────────────────────────────
+rule_files:
+  - "alerts.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []  # wire up alertmanager here if needed
+
+# ── Scrape configs ────────────────────────────────────────────────────────────
+scrape_configs:
+  - job_name: "modelwatch-api"
+    static_configs:
+      - targets: ["backend:8000"]
+    metrics_path: /metrics
+    scrape_interval: 5s
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]

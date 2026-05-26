@@ -1,8 +1,8 @@
-# ModelWatch AI — Production ML Observability Platform
+# ModelWatch — Production ML Observability Platform
 
 ## What it does
 
-ModelWatch AI is a full-stack system that exposes a machine learning model through an API and monitors it like a production service.
+ModelWatch is a full-stack system that exposes a machine learning model through an API and monitors it like a production service.
 
 It lets you:
 
